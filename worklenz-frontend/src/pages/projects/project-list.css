@@ -18,6 +18,42 @@
   }
 }
 
+/* Responsive adjustments for progress component */
+@media (max-width: 768px) {
+  .project-progress {
+    min-width: 100px !important;
+  }
+  
+  /* Reduce padding for table columns on smaller screens */
+  .ant-table-tbody > tr > td,
+  .ant-table-thead > tr > th {
+    padding: 8px 12px !important;
+  }
+  
+  /* Hide less important columns on very small screens */
+  .ant-table-column-has-actions {
+    display: none;
+  }
+}
+
+@media (max-width: 576px) {
+  /* Further reduce column widths on mobile */
+  .project-progress {
+    min-width: 80px !important;
+  }
+  
+  /* Stack table cells on very small screens */
+  .ant-table-tbody > tr > td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  .ant-table-thead {
+    display: none;
+  }
+}
+
 /* remove the border after the tabs in project view  */
 :where(.css-dev-only-do-not-override-17sis5b).ant-tabs-top > .ant-tabs-nav::before,
 :where(.css-dev-only-do-not-override-17sis5b).ant-tabs-bottom > .ant-tabs-nav::before,
@@ -105,4 +141,42 @@
   margin-top: 8px;
   width: 100%;
   text-align: center;
+}
+
+/* Row highlighting for overdue and at-risk projects */
+.project-row-overdue {
+  background-color: rgba(255, 77, 79, 0.05) !important;
+  border-left: 3px solid #ff4d4f;
+}
+
+.project-row-overdue:hover {
+  background-color: rgba(255, 77, 79, 0.08) !important;
+}
+
+.project-row-at-risk {
+  background-color: rgba(250, 173, 20, 0.05) !important;
+  border-left: 3px solid #faad14;
+}
+
+.project-row-at-risk:hover {
+  background-color: rgba(250, 173, 20, 0.08) !important;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .project-row-overdue {
+    background-color: rgba(255, 77, 79, 0.15) !important;
+  }
+  
+  .project-row-overdue:hover {
+    background-color: rgba(255, 77, 79, 0.2) !important;
+  }
+  
+  .project-row-at-risk {
+    background-color: rgba(250, 173, 20, 0.15) !important;
+  }
+  
+  .project-row-at-risk:hover {
+    background-color: rgba(250, 173, 20, 0.2) !important;
+  }
 }

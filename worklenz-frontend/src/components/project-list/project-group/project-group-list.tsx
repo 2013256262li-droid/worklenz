@@ -12,6 +12,7 @@ import {
   Space,
   theme,
   Divider,
+  Tag,
 } from '@/shared/antd-imports';
 import {
   TeamOutlined,
@@ -21,6 +22,9 @@ import {
   SettingOutlined,
   InboxOutlined,
   MoreOutlined,
+  WarningOutlined,
+  ClockCircleOutlined,
+  ExclamationCircleOutlined,
 } from '@/shared/antd-imports';
 import { ProjectGroupListProps } from '@/types/project/project.types';
 import { useAppSelector } from '@/hooks/useAppSelector';
@@ -376,18 +380,145 @@ const ProjectGroupList: React.FC<ProjectGroupListProps> = ({
     );
   }
 
+  // Helper function to get project status
+  const getProjectStatus = (project: any) => {
+    const now = new Date();
+    const endDate = project.end_date ? new Date(project.end_date) : null;
+    const progress = project.progress || 0;
+    
+    return {
+      isOverdue: endDate && endDate < now && progress !== 100,
+      isAtRisk: endDate && (endDate.getTime() - now.getTime()) < 7 * 24 * 60 * 60 * 1000 && progress < 80,
+      isCompleted: progress === 100,
+    };
+  };
+
+  // Helper function to get progress color
+  const getProgressColor = (progress: number) => {
+    if (progress >= 80) return '#52c41a';
+    if (progress >= 50) return '#1890ff';
+    if (progress >= 20) return '#faad14';
+    return '#f5222d';
+  };
+
   const renderProjectCard = (project: any) => {
     const projectColor = processColor(project.color_code, token.colorPrimary);
-    const statusColor = processColor(project.status_color, token.colorPrimary);
     const progress = project.progress || 0;
     const completedTasks = project.completed_tasks_count || 0;
     const totalTasks = project.all_tasks_count || 0;
     const membersCount = project.members_count || 0;
+    const status = getProjectStatus(project);
+    const progressColor = getProgressColor(progress);
+
+    // Get status badge
+    const getStatusBadge = () => {
+      if (status.isOverdue) {
+        return (
+          <Tooltip title="项目已逾期">
+            <Badge 
+              count={<ExclamationCircleOutlined style={{ color: '#fff', fontSize: '10px' }} />}
+              style={{ backgroundColor: '#ff4d4f', width: '18px', height: '18px', lineHeight: '18px', fontSize: '10px' }}
+            />
+          </Tooltip>
+        );
+      }
+      
+      if (status.isAtRisk && !status.isCompleted) {
+        return (
+          <Tooltip title="项目存在风险（7天内到期，进度不足80%）">
+            <Badge 
+              count={<WarningOutlined style={{ color: '#fff', fontSize: '10px' }} />}
+              style={{ backgroundColor: '#faad14', width: '18px', height: '18px', lineHeight: '18px', fontSize: '10px' }}
+            />
+          </Tooltip>
+        );
+      }
+      
+      if (status.isCompleted) {
+        return (
+          <Tooltip title="项目已完成">
+            <Badge 
+              count={<CheckCircleOutlined style={{ color: '#fff', fontSize: '10px' }} />}
+              style={{ backgroundColor: '#52c41a', width: '18px', height: '18px', lineHeight: '18px', fontSize: '10px' }}
+            />
+          </Tooltip>
+        );
+      }
+      
+      return (
+        <Tooltip title="项目进行中">
+          <Badge 
+            count={<ClockCircleOutlined style={{ color: '#fff', fontSize: '10px' }} />}
+            style={{ backgroundColor: '#1890ff', width: '18px', height: '18px', lineHeight: '18px', fontSize: '10px' }}
+          />
+        </Tooltip>
+      );
+    };
+
+    // Get status tag
+    const getStatusTag = () => {
+      if (status.isOverdue) {
+        return (
+          <Tag color="red" style={{ margin: 0, fontSize: '10px', padding: '1px 6px' }}>
+            <ExclamationCircleOutlined style={{ marginRight: 2 }} />
+            已逾期
+          </Tag>
+        );
+      }
+      
+      if (status.isAtRisk && !status.isCompleted) {
+        return (
+          <Tag color="orange" style={{ margin: 0, fontSize: '10px', padding: '1px 6px' }}>
+            <WarningOutlined style={{ marginRight: 2 }} />
+            存在风险
+          </Tag>
+        );
+      }
+      
+      if (status.isCompleted) {
+        return (
+          <Tag color="success" style={{ margin: 0, fontSize: '10px', padding: '1px 6px' }}>
+            <CheckCircleOutlined style={{ marginRight: 2 }} />
+            已完成
+          </Tag>
+        );
+      }
+      
+      return (
+        <Tag color="blue" style={{ margin: 0, fontSize: '10px', padding: '1px 6px' }}>
+          <ClockCircleOutlined style={{ marginRight: 2 }} />
+          进行中
+        </Tag>
+      );
+    };
+
+    // Add border highlight for overdue or at risk projects
+    const getCardBorderStyle = () => {
+      if (status.isOverdue) {
+        return {
+          ...styles.projectCard,
+          position: 'relative',
+          borderColor: '#ff4d4f',
+          boxShadow: '0 0 0 2px rgba(255, 77, 79, 0.2)',
+        };
+      }
+      
+      if (status.isAtRisk && !status.isCompleted) {
+        return {
+          ...styles.projectCard,
+          position: 'relative',
+          borderColor: '#faad14',
+          boxShadow: '0 0 0 2px rgba(250, 173, 20, 0.2)',
+        };
+      }
+      
+      return { ...styles.projectCard, position: 'relative' };
+    };
 
     return (
       <Col key={project.id} xs={24} sm={12} md={8} lg={6} xl={4}>
         <Card
-          style={{ ...styles.projectCard, position: 'relative' }}
+          style={getCardBorderStyle()}
           onMouseEnter={e => {
             Object.assign(e.currentTarget.style, styles.projectCardHover);
             const actionButtons = e.currentTarget.querySelector('.action-buttons') as HTMLElement;
@@ -398,7 +529,7 @@ const ProjectGroupList: React.FC<ProjectGroupListProps> = ({
             handleProjectHover(project.id);
           }}
           onMouseLeave={e => {
-            Object.assign(e.currentTarget.style, styles.projectCard);
+            Object.assign(e.currentTarget.style, getCardBorderStyle());
             const actionButtons = e.currentTarget.querySelector('.action-buttons') as HTMLElement;
             if (actionButtons) {
               actionButtons.style.opacity = '0';
@@ -463,14 +594,26 @@ const ProjectGroupList: React.FC<ProjectGroupListProps> = ({
           />
 
           <div style={styles.projectContent}>
-            {/* Project title */}
-            <Title
-              level={5}
-              ellipsis={{ rows: 2, tooltip: project.name }}
-              style={styles.projectTitle}
-            >
-              {project.name}
-            </Title>
+            {/* Status indicator and title */}
+            <div style={{ marginBottom: '8px' }}>
+              <Space align="start" style={{ width: '100%', justifyContent: 'space-between' }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <Title
+                    level={5}
+                    ellipsis={{ rows: 2, tooltip: project.name }}
+                    style={{ ...styles.projectTitle, margin: 0 }}
+                  >
+                    {project.name}
+                  </Title>
+                </div>
+                {getStatusBadge()}
+              </Space>
+              
+              {/* Status tag */}
+              <div style={{ marginTop: '4px' }}>
+                {getStatusTag()}
+              </div>
+            </div>
 
             {/* Client name */}
             {project.client_name && (
@@ -482,52 +625,72 @@ const ProjectGroupList: React.FC<ProjectGroupListProps> = ({
               </div>
             )}
 
-            {/* Progress section */}
+            {/* Enhanced Progress section */}
             <div style={styles.progressSection}>
-              <div style={styles.progressLabel}>Progress</div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                <div style={styles.progressLabel}>进度</div>
+                <Text
+                  style={{
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: progressColor,
+                  }}
+                >
+                  {progress}%
+                </Text>
+              </div>
               <Progress
                 percent={progress}
                 size="small"
-                strokeColor={{
-                  '0%': projectColor,
-                  '100%': statusColor,
-                }}
+                strokeColor={progressColor}
                 trailColor={getThemeAwareColor(token.colorFillSecondary, token.colorFillTertiary)}
-                strokeWidth={4}
+                strokeWidth={6}
                 showInfo={false}
               />
-              <Text
-                style={{
-                  fontSize: '10px',
-                  color: getThemeAwareColor(token.colorTextSecondary, token.colorTextTertiary),
-                  marginTop: '2px',
-                  display: 'block',
-                }}
-              >
-                {progress}%
-              </Text>
+              {totalTasks > 0 && (
+                <Text
+                  style={{
+                    fontSize: '10px',
+                    color: getThemeAwareColor(token.colorTextSecondary, token.colorTextTertiary),
+                    marginTop: '2px',
+                    display: 'block',
+                  }}
+                >
+                  任务: {completedTasks}/{totalTasks}
+                </Text>
+              )}
             </div>
 
             {/* Meta information grid */}
             <div style={styles.metaGrid}>
-              <Tooltip title="Tasks completed">
-                <div style={styles.metaItem}>
-                  <CheckCircleOutlined style={styles.metaIcon} />
-                  <div style={styles.metaContent}>
-                    <span style={styles.metaValue}>
-                      {completedTasks}/{totalTasks}
-                    </span>
-                    <span style={styles.metaLabel}>Tasks</span>
-                  </div>
-                </div>
-              </Tooltip>
-
-              <Tooltip title="Team members">
+              <Tooltip title="团队成员">
                 <div style={styles.metaItem}>
                   <TeamOutlined style={styles.metaIcon} />
                   <div style={styles.metaContent}>
                     <span style={styles.metaValue}>{membersCount}</span>
-                    <span style={styles.metaLabel}>Members</span>
+                    <span style={styles.metaLabel}>成员</span>
+                  </div>
+                </div>
+              </Tooltip>
+
+              <Tooltip title="项目状态">
+                <div style={styles.metaItem}>
+                  {status.isCompleted ? (
+                    <CheckCircleOutlined style={{ ...styles.metaIcon, color: '#52c41a' }} />
+                  ) : status.isOverdue ? (
+                    <ExclamationCircleOutlined style={{ ...styles.metaIcon, color: '#ff4d4f' }} />
+                  ) : status.isAtRisk ? (
+                    <WarningOutlined style={{ ...styles.metaIcon, color: '#faad14' }} />
+                  ) : (
+                    <ClockCircleOutlined style={{ ...styles.metaIcon, color: '#1890ff' }} />
+                  )}
+                  <div style={styles.metaContent}>
+                    <span style={styles.metaValue}>
+                      {status.isCompleted ? '完成' : 
+                       status.isOverdue ? '逾期' : 
+                       status.isAtRisk ? '风险' : '进行中'}
+                    </span>
+                    <span style={styles.metaLabel}>状态</span>
                   </div>
                 </div>
               </Tooltip>
