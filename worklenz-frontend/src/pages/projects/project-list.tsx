@@ -37,6 +37,7 @@ import { ProgressListProgress } from '@/components/project-list/project-list-tab
 import { ProjectListUpdatedAt } from '@/components/project-list/project-list-table/project-list-updated-at/project-list-updated';
 import { ProjectNameCell } from '@/components/project-list/project-list-table/project-name/project-name-cell';
 import { ProjectRateCell } from '@/components/project-list/project-list-table/project-list-favorite/project-rate-cell';
+import { ProjectStatusIndicator } from '@/components/project-list/project-list-table/project-status-indicator/project-status-indicator';
 import { InlineMember } from '@/types/teamMembers/inlineMember.types';
 
 import { useGetProjectsQuery } from '@/api/projects/projects.v1.api.service';
@@ -77,6 +78,19 @@ import {
 } from '@/shared/worklenz-analytics-events';
 import { useMixpanelTracking } from '@/hooks/useMixpanelTracking';
 import ProjectGroupList from '@/components/project-list/project-group/project-group-list';
+
+// Helper function to get project status
+const getProjectStatus = (record: IProjectViewModel) => {
+  const now = new Date();
+  const endDate = record.end_date ? new Date(record.end_date) : null;
+  const progress = record.progress || 0;
+  
+  return {
+    isOverdue: endDate && endDate < now && progress !== 100,
+    isAtRisk: endDate && (endDate.getTime() - now.getTime()) < 7 * 24 * 60 * 60 * 1000 && progress < 80,
+    isCompleted: progress === 100,
+  };
+};
 
 // Lazy load the survey modal
 const SurveyPromptModal = React.lazy(() =>
@@ -609,8 +623,22 @@ const ProjectList: React.FC = () => {
         title: '',
         dataIndex: 'favorite',
         key: 'favorite',
+        width: 40,
         render: (text: string, record: IProjectViewModel) => (
           <ProjectRateCell key={record.id} t={t} record={record} />
+        ),
+      },
+      {
+        title: t('status'),
+        dataIndex: 'status',
+        key: 'status',
+        width: 120,
+        filters: statusFilters,
+        filteredValue: filteredInfo.status_id || filteredStatuses || [],
+        filterMultiple: true,
+        sorter: true,
+        render: (text: string, record: IProjectViewModel) => (
+          <ProjectStatusIndicator record={record} showLabel={true} />
         ),
       },
       {
@@ -644,18 +672,10 @@ const ProjectList: React.FC = () => {
         sorter: true,
       },
       {
-        title: t('status'),
-        dataIndex: 'status',
-        key: 'status_id',
-        filters: statusFilters,
-        filteredValue: filteredInfo.status_id || filteredStatuses || [],
-        filterMultiple: true,
-        sorter: true,
-      },
-      {
         title: t('tasksProgress'),
         dataIndex: 'tasksProgress',
         key: 'tasksProgress',
+        width: 180,
         render: (_: string, record: IProjectViewModel) => <ProgressListProgress record={record} />,
       },
       {
@@ -676,6 +696,7 @@ const ProjectList: React.FC = () => {
         title: '',
         key: 'button',
         dataIndex: '',
+        width: 80,
         render: (record: IProjectViewModel) => (
           <ActionButtons
             t={t}
@@ -869,6 +890,12 @@ const ProjectList: React.FC = () => {
               onClick: () => navigateToProject(record.id, record.team_member_default_view),
               onMouseEnter: () => handleProjectHover(record.id),
             })}
+            rowClassName={(record) => {
+              const status = getProjectStatus(record);
+              if (status.isOverdue) return 'project-row-overdue';
+              if (status.isAtRisk && !status.isCompleted) return 'project-row-at-risk';
+              return '';
+            }}
           />
         ) : (
           <div>
