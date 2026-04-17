@@ -632,13 +632,13 @@ const ProjectList: React.FC = () => {
         title: t('status'),
         dataIndex: 'status',
         key: 'status',
-        width: 120,
+        width: 100,
         filters: statusFilters,
         filteredValue: filteredInfo.status_id || filteredStatuses || [],
         filterMultiple: true,
         sorter: true,
         render: (text: string, record: IProjectViewModel) => (
-          <ProjectStatusIndicator record={record} showLabel={true} />
+          <ProjectStatusIndicator record={record} compact={true} />
         ),
       },
       {

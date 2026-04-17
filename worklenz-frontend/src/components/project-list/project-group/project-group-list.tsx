@@ -492,14 +492,13 @@ const ProjectGroupList: React.FC<ProjectGroupListProps> = ({
       );
     };
 
-    // Add border highlight for overdue or at risk projects
+    // Add subtle border highlight for overdue or at risk projects
     const getCardBorderStyle = () => {
       if (status.isOverdue) {
         return {
           ...styles.projectCard,
           position: 'relative',
-          borderColor: '#ff4d4f',
-          boxShadow: '0 0 0 2px rgba(255, 77, 79, 0.2)',
+          borderLeft: '3px solid #ff4d4f',
         };
       }
       
@@ -507,8 +506,7 @@ const ProjectGroupList: React.FC<ProjectGroupListProps> = ({
         return {
           ...styles.projectCard,
           position: 'relative',
-          borderColor: '#faad14',
-          boxShadow: '0 0 0 2px rgba(250, 173, 20, 0.2)',
+          borderLeft: '3px solid #faad14',
         };
       }
       
@@ -596,18 +594,15 @@ const ProjectGroupList: React.FC<ProjectGroupListProps> = ({
           <div style={styles.projectContent}>
             {/* Status indicator and title */}
             <div style={{ marginBottom: '8px' }}>
-              <Space align="start" style={{ width: '100%', justifyContent: 'space-between' }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <Title
-                    level={5}
-                    ellipsis={{ rows: 2, tooltip: project.name }}
-                    style={{ ...styles.projectTitle, margin: 0 }}
-                  >
-                    {project.name}
-                  </Title>
-                </div>
-                {getStatusBadge()}
-              </Space>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <Title
+                  level={5}
+                  ellipsis={{ rows: 2, tooltip: project.name }}
+                  style={{ ...styles.projectTitle, margin: 0 }}
+                >
+                  {project.name}
+                </Title>
+              </div>
               
               {/* Status tag */}
               <div style={{ marginTop: '4px' }}>
@@ -673,27 +668,39 @@ const ProjectGroupList: React.FC<ProjectGroupListProps> = ({
                 </div>
               </Tooltip>
 
-              <Tooltip title="项目状态">
-                <div style={styles.metaItem}>
-                  {status.isCompleted ? (
-                    <CheckCircleOutlined style={{ ...styles.metaIcon, color: '#52c41a' }} />
-                  ) : status.isOverdue ? (
-                    <ExclamationCircleOutlined style={{ ...styles.metaIcon, color: '#ff4d4f' }} />
-                  ) : status.isAtRisk ? (
-                    <WarningOutlined style={{ ...styles.metaIcon, color: '#faad14' }} />
-                  ) : (
-                    <ClockCircleOutlined style={{ ...styles.metaIcon, color: '#1890ff' }} />
-                  )}
-                  <div style={styles.metaContent}>
-                    <span style={styles.metaValue}>
-                      {status.isCompleted ? '完成' : 
-                       status.isOverdue ? '逾期' : 
-                       status.isAtRisk ? '风险' : '进行中'}
-                    </span>
-                    <span style={styles.metaLabel}>状态</span>
+              {status.isOverdue || status.isAtRisk || status.isCompleted ? (
+                <Tooltip title="项目状态">
+                  <div style={styles.metaItem}>
+                    {status.isCompleted ? (
+                      <CheckCircleOutlined style={{ ...styles.metaIcon, color: '#52c41a' }} />
+                    ) : status.isOverdue ? (
+                      <ExclamationCircleOutlined style={{ ...styles.metaIcon, color: '#ff4d4f' }} />
+                    ) : status.isAtRisk ? (
+                      <WarningOutlined style={{ ...styles.metaIcon, color: '#faad14' }} />
+                    ) : (
+                      <ClockCircleOutlined style={{ ...styles.metaIcon, color: '#1890ff' }} />
+                    )}
+                    <div style={styles.metaContent}>
+                      <span style={styles.metaValue}>
+                        {status.isCompleted ? '完成' : 
+                         status.isOverdue ? '逾期' : 
+                         status.isAtRisk ? '风险' : '进行中'}
+                      </span>
+                      <span style={styles.metaLabel}>状态</span>
+                    </div>
                   </div>
-                </div>
-              </Tooltip>
+                </Tooltip>
+              ) : (
+                <Tooltip title="项目进行中">
+                  <div style={styles.metaItem}>
+                    <ClockCircleOutlined style={{ ...styles.metaIcon, color: '#1890ff' }} />
+                    <div style={styles.metaContent}>
+                      <span style={styles.metaValue}>进行中</span>
+                      <span style={styles.metaLabel}>状态</span>
+                    </div>
+                  </div>
+                </Tooltip>
+              )}
             </div>
           </div>
         </Card>
