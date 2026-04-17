@@ -6,11 +6,15 @@ import { WarningOutlined, CheckCircleOutlined, ClockCircleOutlined, ExclamationC
 interface ProjectStatusIndicatorProps {
   record: IProjectViewModel;
   showLabel?: boolean;
+  showBadge?: boolean;
+  compact?: boolean;
 }
 
 export const ProjectStatusIndicator: React.FC<ProjectStatusIndicatorProps> = ({ 
   record, 
-  showLabel = false 
+  showLabel = true,
+  showBadge = false,
+  compact = false 
 }) => {
   const now = new Date();
   const endDate = record.end_date ? new Date(record.end_date) : null;
@@ -64,47 +68,67 @@ export const ProjectStatusIndicator: React.FC<ProjectStatusIndicatorProps> = ({
   };
 
   const getStatusTag = () => {
+    const tagStyle = compact 
+      ? { margin: 0, fontSize: '10px', padding: '1px 6px' } 
+      : { margin: 0, fontSize: '11px', padding: '2px 8px' };
+
     if (isOverdue) {
       return (
-        <Tag color="red" style={{ margin: 0, fontSize: '11px', padding: '2px 8px' }}>
-          <ExclamationCircleOutlined style={{ marginRight: 4 }} />
-          已逾期
-        </Tag>
+        <Tooltip title="项目已逾期">
+          <Tag color="red" style={tagStyle}>
+            <ExclamationCircleOutlined style={{ marginRight: compact ? 2 : 4 }} />
+            {compact ? '逾期' : '已逾期'}
+          </Tag>
+        </Tooltip>
       );
     }
     
     if (isAtRisk && !isCompleted) {
       return (
-        <Tag color="orange" style={{ margin: 0, fontSize: '11px', padding: '2px 8px' }}>
-          <WarningOutlined style={{ marginRight: 4 }} />
-          存在风险
-        </Tag>
+        <Tooltip title="项目存在风险（7天内到期，进度不足80%）">
+          <Tag color="orange" style={tagStyle}>
+            <WarningOutlined style={{ marginRight: compact ? 2 : 4 }} />
+            {compact ? '风险' : '存在风险'}
+          </Tag>
+        </Tooltip>
       );
     }
     
     if (isCompleted) {
       return (
-        <Tag color="success" style={{ margin: 0, fontSize: '11px', padding: '2px 8px' }}>
-          <CheckCircleOutlined style={{ marginRight: 4 }} />
-          已完成
-        </Tag>
+        <Tooltip title="项目已完成">
+          <Tag color="success" style={tagStyle}>
+            <CheckCircleOutlined style={{ marginRight: compact ? 2 : 4 }} />
+            {compact ? '完成' : '已完成'}
+          </Tag>
+        </Tooltip>
       );
     }
     
     return (
-      <Tag color="blue" style={{ margin: 0, fontSize: '11px', padding: '2px 8px' }}>
-        <ClockCircleOutlined style={{ marginRight: 4 }} />
-        进行中
-      </Tag>
+      <Tooltip title="项目进行中">
+        <Tag color="default" style={tagStyle}>
+          <ClockCircleOutlined style={{ marginRight: compact ? 2 : 4 }} />
+          {compact ? '进行' : '进行中'}
+        </Tag>
+      </Tooltip>
     );
   };
 
-  return (
-    <Space size={4} align="center">
-      {getStatusBadge()}
-      {showLabel && getStatusTag()}
-    </Space>
-  );
+  if (showBadge && showLabel) {
+    return (
+      <Space size={4} align="center">
+        {getStatusBadge()}
+        {getStatusTag()}
+      </Space>
+    );
+  }
+  
+  if (showBadge) {
+    return getStatusBadge();
+  }
+  
+  return getStatusTag();
 };
 
 export default ProjectStatusIndicator;

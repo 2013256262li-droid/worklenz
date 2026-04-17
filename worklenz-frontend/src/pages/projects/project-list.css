@@ -145,38 +145,28 @@
 
 /* Row highlighting for overdue and at-risk projects */
 .project-row-overdue {
-  background-color: rgba(255, 77, 79, 0.05) !important;
-  border-left: 3px solid #ff4d4f;
+  border-left: 2px solid #ff4d4f;
 }
 
 .project-row-overdue:hover {
-  background-color: rgba(255, 77, 79, 0.08) !important;
+  background-color: rgba(255, 77, 79, 0.03) !important;
 }
 
 .project-row-at-risk {
-  background-color: rgba(250, 173, 20, 0.05) !important;
-  border-left: 3px solid #faad14;
+  border-left: 2px solid #faad14;
 }
 
 .project-row-at-risk:hover {
-  background-color: rgba(250, 173, 20, 0.08) !important;
+  background-color: rgba(250, 173, 20, 0.03) !important;
 }
 
 /* Dark mode support */
 @media (prefers-color-scheme: dark) {
-  .project-row-overdue {
-    background-color: rgba(255, 77, 79, 0.15) !important;
-  }
-  
   .project-row-overdue:hover {
-    background-color: rgba(255, 77, 79, 0.2) !important;
-  }
-  
-  .project-row-at-risk {
-    background-color: rgba(250, 173, 20, 0.15) !important;
+    background-color: rgba(255, 77, 79, 0.1) !important;
   }
   
   .project-row-at-risk:hover {
-    background-color: rgba(250, 173, 20, 0.2) !important;
+    background-color: rgba(250, 173, 20, 0.1) !important;
   }
 }

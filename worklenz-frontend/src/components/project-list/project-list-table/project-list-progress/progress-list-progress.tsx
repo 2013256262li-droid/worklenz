@@ -1,7 +1,7 @@
 import React from 'react';
 import { IProjectViewModel } from '@/types/project/projectViewModel.types';
 import { getTaskProgressTitle } from '@/utils/project-list-utils';
-import { Tooltip, Progress, Tag, Space } from '@/shared/antd-imports';
+import { Tooltip, Progress, Space } from '@/shared/antd-imports';
 
 export const ProgressListProgress: React.FC<{ record: IProjectViewModel }> = ({ record }) => {
   const progress = record.progress || 0;
@@ -17,27 +17,27 @@ export const ProgressListProgress: React.FC<{ record: IProjectViewModel }> = ({ 
 
   return (
     <Tooltip title={getTaskProgressTitle(record)}>
-      <div style={{ minWidth: '150px' }}>
-      <Space direction="vertical" size={2}>
-        <Progress 
-          percent={progress} 
-          size="small"
-          strokeColor={getProgressColor()}
-          strokeWidth={6}
-          showInfo={false}
-        />
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
-          <span style={{ fontWeight: 600, color: getProgressColor() }}>
-            {progress}%
-          </span>
-          {totalTasks > 0 && (
-            <Tag color="default" style={{ margin: 0, fontSize: '10px', padding: '0 6px' }}>
-              {completedTasks}/{totalTasks}
-            </Tag>
-          )}
-        </div>
-      </Space>
-    </div>
+      <div style={{ minWidth: '120px' }}>
+        <Space direction="vertical" size={1}>
+          <Progress 
+            percent={progress} 
+            size="small"
+            strokeColor={getProgressColor()}
+            strokeWidth={5}
+            showInfo={false}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px' }}>
+            <span style={{ fontWeight: 500, color: getProgressColor() }}>
+              {progress}%
+            </span>
+            {totalTasks > 0 && (
+              <span style={{ color: '#8c8c8c', fontSize: '10px' }}>
+                {completedTasks}/{totalTasks}
+              </span>
+            )}
+          </div>
+        </Space>
+      </div>
     </Tooltip>
   );
 };
