@@ -29,11 +29,11 @@ if [ -n "$LATEST_BACKUP" ] && [ -f "$LATEST_BACKUP" ]; then
     gunzip -c "$LATEST_BACKUP" | psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"
 
     if [ $? -eq 0 ]; then
-        echo "âœ“ Database restored successfully from backup"
+        echo "âœ?Database restored successfully from backup"
         touch "/var/lib/postgresql/data/.initialized"
         exit 0
     else
-        echo "âš  Backup restore failed, initializing from schema..."
+        echo "âš?Backup restore failed, initializing from schema..."
     fi
 fi
 
@@ -46,18 +46,18 @@ execute_sql() {
     local description=$2
 
     if [ ! -f "$file" ]; then
-        echo "âš  Warning: $description file not found: $file"
+        echo "âš?Warning: $description file not found: $file"
         return 1
     fi
 
-    echo "â†’ Executing $description..."
+    echo "â†?Executing $description..."
     psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f "$file"
 
     if [ $? -eq 0 ]; then
-        echo "âœ“ $description completed"
+        echo "âœ?$description completed"
         return 0
     else
-        echo "âœ— $description failed"
+        echo "âœ?$description failed"
         return 1
     fi
 }
@@ -119,18 +119,18 @@ EOF
                 "SELECT COUNT(*) FROM schema_migrations WHERE migration_name='$migration_name';" | tr -d ' ')
 
             if [ "$already_applied" -eq "0" ]; then
-                echo "â†’ Applying migration: $migration_name"
+                echo "â†?Applying migration: $migration_name"
                 psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f "$migration_file"
 
                 if [ $? -eq 0 ]; then
                     psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c \
                         "INSERT INTO schema_migrations (migration_name) VALUES ('$migration_name');"
-                    echo "âœ“ Migration applied: $migration_name"
+                    echo "âœ?Migration applied: $migration_name"
                 else
-                    echo "âœ— Migration failed: $migration_name"
+                    echo "âœ?Migration failed: $migration_name"
                 fi
             else
-                echo "â†· Migration already applied: $migration_name"
+                echo "â†?Migration already applied: $migration_name"
             fi
         fi
     done
@@ -141,5 +141,5 @@ touch "/var/lib/postgresql/data/.initialized"
 
 echo ""
 echo "========================================="
-echo "âœ“ Database initialization completed!"
+echo "âœ?Database initialization completed!"
 echo "========================================="
