@@ -22,7 +22,6 @@ import {
   SettingOutlined,
   InboxOutlined,
   MoreOutlined,
-  WarningOutlined,
   ClockCircleOutlined,
   ExclamationCircleOutlined,
 } from '@/shared/antd-imports';
@@ -427,7 +426,7 @@ const ProjectGroupList: React.FC<ProjectGroupListProps> = ({
         return (
           <Tooltip title="项目存在风险（7天内到期，进度不足80%）">
             <Badge 
-              count={<WarningOutlined style={{ color: '#fff', fontSize: '10px' }} />}
+              count={<ExclamationCircleOutlined style={{ color: '#fff', fontSize: '10px' }} />}
               style={{ backgroundColor: '#faad14', width: '18px', height: '18px', lineHeight: '18px', fontSize: '10px' }}
             />
           </Tooltip>
@@ -469,7 +468,7 @@ const ProjectGroupList: React.FC<ProjectGroupListProps> = ({
       if (status.isAtRisk && !status.isCompleted) {
         return (
           <Tag color="orange" style={{ margin: 0, fontSize: '10px', padding: '1px 6px' }}>
-            <WarningOutlined style={{ marginRight: 2 }} />
+            <ExclamationCircleOutlined style={{ marginRight: 2 }} />
             存在风险
           </Tag>
         );
@@ -676,7 +675,7 @@ const ProjectGroupList: React.FC<ProjectGroupListProps> = ({
                     ) : status.isOverdue ? (
                       <ExclamationCircleOutlined style={{ ...styles.metaIcon, color: '#ff4d4f' }} />
                     ) : status.isAtRisk ? (
-                      <WarningOutlined style={{ ...styles.metaIcon, color: '#faad14' }} />
+                      <ExclamationCircleOutlined style={{ ...styles.metaIcon, color: '#faad14' }} />
                     ) : (
                       <ClockCircleOutlined style={{ ...styles.metaIcon, color: '#1890ff' }} />
                     )}

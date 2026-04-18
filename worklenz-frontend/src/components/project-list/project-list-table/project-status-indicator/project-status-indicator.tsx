@@ -1,7 +1,7 @@
 import React from 'react';
 import { IProjectViewModel } from '@/types/project/projectViewModel.types';
 import { Tag, Tooltip, Badge, Space } from '@/shared/antd-imports';
-import { WarningOutlined, CheckCircleOutlined, ClockCircleOutlined, ExclamationCircleOutlined } from '@/shared/antd-imports';
+import { CheckCircleOutlined, ClockCircleOutlined, ExclamationCircleOutlined } from '@/shared/antd-imports';
 
 interface ProjectStatusIndicatorProps {
   record: IProjectViewModel;
@@ -39,7 +39,7 @@ export const ProjectStatusIndicator: React.FC<ProjectStatusIndicatorProps> = ({
       return (
         <Tooltip title="项目存在风险（7天内到期，进度不足80%）">
           <Badge 
-            count={<WarningOutlined style={{ color: '#fff', fontSize: '10px' }} />}
+            count={<ExclamationCircleOutlined style={{ color: '#fff', fontSize: '10px' }} />}
             style={{ backgroundColor: '#faad14', width: '16px', height: '16px', lineHeight: '16px', fontSize: '10px' }}
           />
         </Tooltip>
@@ -87,7 +87,7 @@ export const ProjectStatusIndicator: React.FC<ProjectStatusIndicatorProps> = ({
       return (
         <Tooltip title="项目存在风险（7天内到期，进度不足80%）">
           <Tag color="orange" style={tagStyle}>
-            <WarningOutlined style={{ marginRight: compact ? 2 : 4 }} />
+            <ExclamationCircleOutlined style={{ marginRight: compact ? 2 : 4 }} />
             {compact ? '风险' : '存在风险'}
           </Tag>
         </Tooltip>
